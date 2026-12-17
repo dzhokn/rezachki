@@ -229,14 +229,26 @@ function kickback(t){
 }
 
 function log(t){
- const p=range(t,.24,.8)
- let art=path('M10 166H330','none',ink,3)
- art+=repeat(3,k=>box([35,128,280][k],107,28,58,wood))
- const section=w=>box(0,63,w,44,wood,5)+repeat(3,k=>path('M9 '+(74+k*10)+'h'+(w-20),'none','#a76435',1))
- art+=group('translate(15 0)',section(152))
- art+=group('rotate('+(-21*p)+' 290 107) translate(174 0)',section(150))
- art+=label(88,40,'две опори')+label(248,40,'една опора')+arrow(211,43,211,61+30*p)
- return [art,'Лявата част остава върху две опори. Само десният отрязък губи опора при среза.']
+ const p=ease(t,.24,.68)
+ let art=path('M10 159H330','none',ink,3)
+ art+=repeat(3,k=>box([26,125,285][k],92,23,66,wood))
+ const section=w=>box(0,43,w,49,wood,3)+repeat(4,k=>path('M7 '+(52+k*10)+'h'+(w-14),'none','#a76435',1))
+ art+=move(12,0,section(151))
+ art+=rotate(285,92,-22*p,move(165+20*p,0,section(148)))
+ art+=label(73,24,'две опори')+label(245,24,'един отрязък пада')+arrow(211,28,211,41+29*p)
+ if(p>.05){
+  art+=path(`M163 43V92L${165+20*p} ${92+42*p}L${165+10*p} ${43+47*p}Z`,'#ffb34277','none')
+  art+=path(`M163 94V43L${165+20*p} ${92+42*p}`,'none',red,2.6)
+  art+=label(105,119,'V',red,18)+arrow(118,116,166,86,red)
+ }
+ art+=label(169,184,'Отваряне откъм опъна',red)
+ if(t>.72){
+  art=label(170,21,'Два профила на ряза по чл. 140')+
+   box(12,62,149,67,wood)+box(180,62,149,67,wood)+
+   path('M70 62L104 129M244 62V95H266V129','none',blue,5)+
+   label(86,158,'кос')+label(254,158,'стъпаловиден')
+ }
+ return [art,t<.25?'Лявата част ще остане на две опори. След разделянето десният край при прореза ще падне.':t<.72?'Разтеглените долни влакна се раздалечават. Червеното V показва отвора при движение.':'Синьото показва формата на ряза. V-образният отвор от предишния кадър е следствие от движението.']
 }
 
 function hinge(t,i){
@@ -261,13 +273,13 @@ const dash=(d,c=blue)=>path(d,'none',c,1.5,'stroke-dasharray="4 4"')
 const marker=(x,y,n,c=ink)=>dot(x,y,11,c,'white')+label(x,y+5,n,'white',13)
 
 function carburetor(t,i){
- const cold=i===5, high=i===3
+ const cold=i===5, opening=cold?0:ease(t,.32,.61), high=opening>.5
  const closed=cold?ease(t,.15,.45):0
  const throat='M12 61H99Q134 61 155 79H190Q213 61 250 61H328V133H250Q213 133 190 115H155Q134 133 99 133H12Z'
  let art=box(26,44,288,107,metal,12)+throatBolts()+path(throat,'#d7f4ff')
  function throatBolts(){return [35,304].map(x=>bolt(x,52)+bolt(x,142)).join('')}
  // The air stream narrows around the choke. Fuel enters at the venturi.
- const air=cold?1-closed*.8:high?1:.42
+ const air=cold?1-closed*.8:.42+.58*opening
  art+=repeat(5,k=>{
   const y=69+14*k
   let d=`M5 ${y}H72`
@@ -275,22 +287,26 @@ function carburetor(t,i){
   return flow(d,t*(1+air),blue,2.4)
  })
  const valve=(x,angle,color)=>rotate(x,97,angle,box(x-34,93,68,8,color,3)+bolt(x,97,7))
- art+=valve(81,-90*closed,cold?orange:metal)+valve(258,high?-5:-61,metal)
- const jet=i===15?229:172
- art+=box(jet-7,109,14,39,oil)+repeat(13,k=>{
-  const f=(t*3+k/13)%1
-  return dot(jet+(318-jet)*f,109-13*Math.sin(f*3.1)+Math.sin(k*17+f*7)*f*17,1.7+closed*1.3,'#ea8110','none')
- })
+ art+=valve(81,-90*closed,cold?orange:metal)+valve(258,-61+56*opening,cold?metal:orange)
+ // Keep both passages in place as their relative contributions change.
+ for(const [jet,strength] of cold?[[172,1]]:[[172,opening],[281,1-.87*opening]]){
+  art+=box(jet-7,109,14,39,metal)+box(jet-4,109,8,39,oil)
+  art+=`<g opacity="${strength}">`+flow(`M${jet} 145V111`,t,'white',2)+repeat(jet===172?13:7,k=>{
+   const f=(t*3+k/(jet===172?13:7))%1
+   return dot(jet+(318-jet)*f,109-13*Math.sin(f*3.1)+Math.sin(k*17+f*7)*f*17,1.9+closed*1.3,'#cd6400','none')
+  })+'</g>'
+ }
  art+=label(80,20,'смукач',cold?red:ink,16)+path('M81 25V53')+label(258,20,'дросел')+path('M258 25V53')
  if(cold){
   art+=label(80,176,closed===1?'затворен':closed?'затваря се':'отворен',red,16)+label(233,176,'гориво',ink)+arrow(204,171,173,149)
   return [art,t<.22?'Въздухът влиза отляво. Оранжевата клапа е смукачът.':t<.58?'При студен старт смукачът се затваря и ограничава въздуха.':'В сместа има по-голям дял гориво. Така студеният двигател пали по-лесно.']
  }
- const x=high?119:226
- art+=box(100,151,145,17,oil)+path(`M${jet} 160V131`,'none',ink,9)+flow(`M${jet} 159V126`,t,gold,5)
- art+=marker(119,181,'H',high?red:ink)+marker(226,181,'L',high?ink:red)
+ const x=high?172:281
+ art+=box(157,148,139,20,oil)
+ art+=marker(172,181,'H',high?red:ink)+marker(281,181,'L',high?ink:red)
  art+=arrow(x+(high?-45:45),181,x+(high?-14:14),181)
- return [art,high?'H · При високи обороти главният канал подава гориво в бързия поток.':'L · При ниски обороти сместа се дозира близо до дросела. T/LA задава механичния му упор.']
+ art+=label(70,174,high?'високи':'ниски',blue)+label(70,190,'обороти',blue)
+ return [art,t<.32?'L · При малко отворен дросел горивото влиза край ръба му.':t<.61?'Спусъкът отваря оранжевия дросел. Към двигателя преминава повече смес.':'H · При силен поток главният канал е водещ. Двата канала имат и общ работен диапазон.']
 }
 
 function membranes(t){
@@ -406,22 +422,18 @@ function notch(t,i){
  art+=path('M260 54L210 104H260','none',ink,3)+path('M60 80H188','none',blue,4)
  art+=label(117,67,'основен ряз',ink)+label(291,92,'засек')
  const captions={
-  17:'Диаметърът е 40 см. Една четвърт от него е 10 см дълбочина по учебния пример.',
-  24:'Червеното е непрерязана дървесина. Ключът и учебните правила дават различни размери.',
+  17:'При 40 см диаметър ¼ е 10 см по ключа. Горната граница ⅓ е около 13,3 см.',
+
   27:'Засекът е отпред. Между него и основния ряз остава непрерязана ивица.',
   39:'Влакната на ивицата се огъват. Те направляват и забавят движението.',
-  43:'Синята линия е по-високо от дъното на засека. Виж стъпалото между тях.',
-  44:'В класическата схема хоризонталната и наклонената страна сключват 45°.'
+
+
  }
  if(i===17){
   art+=path('M60 139V151M60 145H260M260 139V151','none',ink,2)+label(160,168,'D = 40 см')
   art+=repeat(4,k=>box(60+k*50,118,50,12,k===3?orange:pale,0))
   art+=path('M260 112H'+(260-50*p),'none',red,4)+label(158,112,'¼ D = 10 см')
- }else if(i===44){
-  art+=rotate(210,104,-45*p,path('M210 104H278','none',red,3))+path('M240 104A30 30 0 0 0 231.21 82.79','none',red,2)
-  art+=label(291,122,'45°',red,19)
- }else if(i===43){
-  art+=dash('M76 104H210')+arrow(135,104,135,103-22*p)+label(152,142,'превишение')
+
  }else{
   art+=box(188,78,22,27,'#b93422',1)+label(169,30,'ивица')+arrow(184,36,199,75)
   if(i===39){
@@ -431,7 +443,7 @@ function notch(t,i){
   }else{
    art+=path('M260 54L210 104H260','none',red,4,`stroke-dasharray="121" stroke-dashoffset="${121*(1-ease(t,0,.4))}"`)
    art+=path('M60 80H'+(60+128*ease(t,.35,.72)),'none',blue,7)
-   art+=arrow(188,127,209,127)+label(156,152,i===24?'ширина на ивицата':'непрерязана дървесина')
+   art+=arrow(188,127,209,127)+label(156,152,'непрерязана дървесина')
   }
  }
  return [art,captions[i]]
@@ -466,11 +478,102 @@ function slope(t,i){
  return [art,'Трупът може да продължи да се движи. Опасната зона в задачата стига до края на стръмния склон.']
 }
 
-function perpendicular(t,i){
- const angle=-29*ease(t,.1,.75)
- let art=rotate(169,96,angle,box(48,85,242,22,i===36?wood:metal)+dash('M27 96H311')+path('M169 96h18v-18h-18','none',red,2)+arrow(169,158,169,30,blue))
- art+=label(209,53,'90°',red,19)+label(165,188,i===36?'ос на стъблото':'равнина на пречупване')
- return [art,i===36?'Оста се накланя. Напречният срез остава под прав ъгъл към нея.':'Поглед отгоре · синята посока е перпендикулярна на линията. Висящият връх изисква специалист.']
+// Side views use a common ground line. Only the arrows on the right of
+// the broken tree are seen from above.
+function grove(){
+ let art=path('M0 129Q80 82 178 122T340 89V200H0Z','#d4e5d6','none')
+ art+=repeat(10,k=>move(4+k*37,160,group('scale('+(0.5+.25*Math.cos(k*11))+')',
+  path('M-3 0V-29H-36L-16 -57H-28L-9 -90H-17L0 -135L23 -87H13L32 -55H19L37 -29H4V0Z','#afcbbd','none'))))
+ return art+path('M0 164Q42 150 102 161T234 160T340 155V200H0Z','#9fbc83','none')+
+  repeat(22,k=>path(`M${k*16} 169l-3 -7 5 5 3 -8`,'none','#52714a',1.3))
+}
+function bough(x,y,angle,length){
+ const branch=path('M0 0L'+length+' -5','none','#674629',2.4)+repeat(7,k=>{
+  const u=(k+1)/7
+  return move(length*u,-5*u,group('rotate('+(k%2?34:-48)+')',
+   path('M-2 0Q5 -9 15 0Q7 7 -2 0Z',['#245a3e','#53833e','#729d4a'][k%3],'#315c38',.7)))
+ })
+ return move(x,y,group('rotate('+angle+')',branch))
+}
+function sapling(t){
+ const tree=path('M136 167Q144 140 144 25H149Q150 145 159 167Z',wood)+
+  repeat(7,k=>bough(146,32+9*k,k%2?207: -26,18+k*5))
+ const progress=ease(t,.18,.64)
+ const art=grove()+tree+dash('M147 20V167',blue)+label(60,106,'ос на стъблото',blue)+
+  arrow(84,111,143,111,blue)+path('M96 133H'+(96+108*progress),'none',red,4)+
+  path('M147 116h17v17','none',red,2)+label(190,122,'90°',red,17)+
+  label(263,49,'напречен ряз')+arrow(250,58,203,132)+label(168,191,'Изправено дръвче')
+ return [art,t<.4?'Синята линия минава по средата на стъблото от корена към върха.':'Червеният ряз пресича оста под 90°. Двата края на среза са на една височина.']
+}
+
+function brokenTop(t){
+ const stage=Math.min(2,Math.floor(t*3)), phase=t*3-stage
+ const art=grove()+path('M40 166Q53 139 54 34L60 23L63 40L70 30L71 120Q71 148 83 166Z',wood)+
+  path('M54 33L67 17L72 33L83 30L86 46L135 113L129 119L68 44L66 34Z',wood)+
+  path('M60 26L64 42L70 28L73 41L80 34','none','#f8db94',2)+
+  repeat(7,k=>bough(90+7*k,63+9*k,k%2?78:13,29-2*k))+
+  bough(56,91,207,29)+bough(58,62,197,22)+
+  label(125,17,'пречупване',red,12)+arrow(109,21,76,31)+
+  label(84,188,'Върхът виси',red)+
+  box(175,8,161,184,'#f8fcf5',12,'#b3cdbf')+label(255,29,'Поглед отгоре')+
+  dash('M185 102H326','#877557')+path('M250 102H308','none','#946239',9)+
+  repeat(5,k=>path(`M${276+k*7} 102l9 -12m-9 12l9 12`,'none','#48815a',3))+
+  dot(250,102,12,wood)+dot(250,102,5,'none','#965e38')+
+  repeat(3,k=>{
+   const dx=[-1,1,0][k],dy=k===2?-1:0, length=stage===k?23+33*ease(phase,0,.4):56
+   return arrow(250+dx*14,102+dy*14,250+dx*length,102+dy*length,stage===k?(k===2?blue:red):'#a6b8af')
+  })+path('M250 82h20v20','none',blue,2)+label(291,74,'90°',blue)+
+  label(255,148,['А · обратно','Б · по върха','В · напречно'][stage],stage===2?blue:red,15)+
+  label(255,172,['180°','0°','90°'][stage],stage===2?blue:red,16)
+ return [art,['А · Назад по същата линия. Пречупеният връх все още е свързан със ствола.','Б · Напред по линията на надвисналия връх. И двете посоки са в равнината на пречупване.','В · Напречно на тази линия под 90° според правилата. Само за специализиран екип.'][stage]]
+}
+
+function recoil(t){
+ // Without a retaining step, a collision can throw the butt over the stump.
+ const angle=79*ease(t,.09,.55)
+ const back=ease(t,.56,.78), impact=Math.sin(Math.PI*back)
+ const trunk=path('M-14 0L-6 -127L5 -127L14 0Z',wood)+
+  path('M-7 -4L-4 -97M5 -12L2 -71','none','#78421b',1.5)+
+  repeat(7,k=>bough(0,-82-7*k,k%2?201:-27,27-2*k))
+ let art=grove()+path('M225 162L242 121L273 111L300 142L309 163Z','#889994')+
+  path('M242 121L273 111L262 151Z','#b7c4c0','none')+
+  path('M102 164L110 141H138L147 164Z',wood)+
+  path('M8 145H97V170H8Z','#aa321b40','none')+
+  dash('M12 141H126',red)+label(60,188,'задна ос',red)+label(252,186,'препятствие')+
+  move(124-57*back,140-15*impact,group('rotate('+angle+')',trunk))
+ if(t<.55)art+=label(237,25,'падане напред')+arrow(190,38,289,38,blue)
+ else art+=label(174,24,'Основата отскача назад',red,16)+arrow(134,93,126-86*back,93,red)+
+  dash('M124 112V145',red)+label(52,68,'основа')+arrow(52,73,125-56*back,125-12*impact)
+ if(t>.5&&t<.68)art+=repeat(5,k=>rotate(253,120,k*35-70,path('M253 109v-12','none',red,3)))
+ art+=label(239,53,'без стъпало',red)
+ return [art,t<.54?'Рисков пример без стъпало. Короната пада напред и среща препятствие.':'Дебелият край прескача пъна назад. Човек зад стъблото би бил на пътя му.']
+}
+
+function opening(t){
+ const tilt=52*ease(t,.07,.87)
+ let art=''
+ for(const [x,a] of [[67,30],[222,45]]){
+  const turn=Math.min(a,tilt),closed=tilt>=a
+  const side=58*Math.tan(a*Math.PI/180)
+  art+=move(x,145,box(-38,0,96,23,wood)+rotate(0,0,turn,
+   path(`M-38 0V-98H58V${-side}L0 0Z`,wood)+
+   path(`M0 0L58 ${-side}`,'none',red,3))+
+   path('M0 0H58','none',blue,4)+dot(0,0,4,gold))
+  art+=label(x,20,a+'°',ink,18)+label(x,188,closed?'затворен':'отворен',closed?red:blue)
+ }
+ return [art,tilt<30?'Двете стъбла се накланят еднакво. Следи разстоянието между червената и синята линия.':tilt<45?'При 30° левият отвор вече се затвори. Вдясно има още място за движение.':'При 45° се затваря и десният. След допира ивицата може да се разкъса и да загуби контрол над посоката.']
+}
+
+function dimensions(t){
+ const p=ease(t,.1,.7)
+ const art=path('M58 10H259V60L208 111H259V174H58V84H184V78H58Z',wood)+
+  path('M58 81H184','none',blue,5)+path('M208 111H259','none',ink,3)+
+  box(184,78,24,33,'#b33c21',1)+dash('M83 111H208',blue)+
+  label(119,49,'основен ряз')+arrow(116,54,116,76,blue)+
+  path('M125 111V'+(111-30*p),'none',blue,4)+label(89,101,'3–4 см',blue,16)+
+  path('M184 116v22m24 -22v22M184 132h'+(24*p),'none',red,3)+
+  label(195,156,'2–3 см',red,16)+label(295,107,'засек')+label(169,193,'Здраво право дърво · без мащаб',ink,13)
+ return [art,t<.5?'По височина · от дъното на засека до нивото на основния ряз има 3–4 см.':'По ширина · между краищата на рязовете остават 2–3 см здрави влакна според чл. 126.']
 }
 
 function limbs(t,i){
@@ -491,19 +594,34 @@ function limbs(t,i){
 }
 
 function compression(t){
- const end=t>=.5
- const p=ease(t%0.5,.04,.37)
- const x=end?215:169
- let art=box(18,115,31,56,wood)+box(end?131:289,115,31,56,wood)
- const bend=end?28*p:12*p
- const beam=end?`M9 73H149Q247 73 329 ${73+bend}v42Q247 115 149 115H9Z`:
-  `M9 73Q169 ${73+2*bend} 329 73V115Q169 ${115+2*bend} 9 115Z`
- art+=path(beam,wood)
- const y=end?117+3*p:73+bend
- art+=path(`M${x-46} ${y}h92`,'none',red,6)+arrow(x-47,y,x-9,y)+arrow(x+47,y,x+9,y)
- art+=arrow(end?304:169,13,end?304:169,end?62+bend:63+bend,ink)
- art+=label(74,38,end?'надвес':'мост')+label(170,190,end?'натиск отдолу':'натиск отгоре',red)
- return [art,end?'При свободен край натискът може да е отдолу. Виж как се сменят опорите.':'Между две опори трупът се огъва надолу. Горните влакна се притискат.']
+ const wrong=t<.5, phase=wrong?t*2:2*t-1
+ const first=ease(phase,.07,.29),second=ease(phase,.42,.76)
+ const shut=wrong?ease(phase,.58,.82):0
+ const bend=4*first+6*second
+ const top=50+bend, bottom=110+bend
+ const lower=wrong?first:second,upper=wrong?second:first
+ const gap=9-5*shut
+ let art=label(170,19,wrong?'Риск · първо откъм опъна':'Първо плитко откъм натиска',wrong?red:blue,16)
+ art+=box(28,108,33,49,wood)+box(279,108,33,49,wood)
+ art+=path(`M12 50Q170 ${50+2*bend} 328 50V110Q170 ${110+2*bend} 12 110Z`,wood)
+ art+=repeat(3,k=>path(`M15 ${64+17*k}q155 ${2*bend} 310 0`,'none','#a56832',1))
+ const depth=upper*(wrong?39:19)
+ art+=path(`M${170-gap} ${top}L170 ${top+depth}L${170+gap} ${top}`,ink,1,pale)
+ art+=path(`M${170-14*lower} ${bottom}L170 ${bottom-lower*(wrong?20:42)}L${170+14*lower} ${bottom}`,ink,1,pale)
+ const fromTop=wrong?phase>=.38:phase<.38
+ const travel=fromTop?depth:lower*(wrong?20:42)
+ const retreat=phase<.38?1-ease(phase,.29,.38):1
+ const tip=fromTop?top+travel*retreat:bottom-travel*retreat
+ if(retreat>.02){
+  const length=travel*retreat+12
+  art+=box(166,fromTop?tip-length:tip,8,length,metal,4)
+  art+=box(160,fromTop?top-20:bottom+8,20,10,orange)
+ }
+ art+=label(95,42,'натиск',red)+arrow(113,44,154,44,red)+arrow(227,44,186,44,red)
+ art+=label(89,148,'опън',blue)+arrow(155,146,119,146,blue)+arrow(185,146,221,146,blue)
+ if(shut>.4)art+=arrow(135,top+9,164,top+9)+arrow(205,top+9,176,top+9)
+ art+=label(170,184,wrong?(shut>.4?'Шината е притисната':'Отваряне отдолу'):(phase<.38?'Ограничен първи ряз':'Прорезът се отваря'),wrong?red:blue)
+ return [art,wrong?(phase<.38?'Рисков ред · долният прорез се отваря, но горните влакна още са под натиск.':'При довършване отгоре натискът може да затвори прореза около шината.'):(phase<.38?'При две крайни опори първият ряз в средата е плитък отгоре.':'Довършването е откъм опъна. Долните краища се отдалечават от шината.')]
 }
 
 function helmet(t){
@@ -517,6 +635,7 @@ function helmet(t){
 }
 
 function heads(t,i){
+ if(i===34&&t>=.5)return kickback((t-.5)*2)
  const disk=i===34||i===68, cord=i===59
  let part=cord?path('M-76 6Q-34 -8 0 0T76 -6','none',blue,5)+dot(0,0,31,rubber):
   disk?dot(0,0,56,metal)+repeat(24,k=>group('rotate('+15*k+')',path('M-8 -55L4 -67L9 -55Z',metal))):
@@ -524,10 +643,11 @@ function heads(t,i){
  part+=dot(0,0,15,orange)+bolt(0,0,8)
  let art=move(105,100,group('rotate('+360*t+')',part))
  if(i===34){
-  const a=ease(t,.05,.64)*Math.PI/2
+  const a=ease(t,.03,.24)*Math.PI/2
   art+=path(`M105 100V32A68 68 0 0 1 ${105+68*Math.sin(a)} ${100-68*Math.cos(a)}Z`,'#e53a1a99',red)
   art+=label(105,23,'12')+label(188,105,'3')+label(105,187,'6')+label(22,105,'9')+label(261,77,'опасен сектор',red)+label(261,104,'12 → 3',red,20)+arrow(225,66,156,62)
-  return [art,'Червената четвърт е между 12 и 3 часа по учебната схема. При контакт тук има риск от отскок.']
+  art+=arrow(212,147,225+75*ease(t,.25,.42),147,red)
+  return [art,'Между 12 и 3 часа дискът може да захапе препятствие и да отскочи встрани. Сравни с шината на триона.']
  }
  art+=label(257,80,cord?'тример':disk?'храсторез':'моторна коса',ink,16)+label(257,122,cord?'гъвкава корда':disk?'диск със зъби':'секторен нож',blue)
  art+=arrow(219,102,181,102,blue)
@@ -545,12 +665,12 @@ function radius(t){
 
 const scenes=new Map()
 for(const [ids,draw,seconds] of [
- [[2],membranes,8],[[3,5,15],carburetor,8],[[10,12,13,55,71],clutch,7],
+ [[2],membranes,8],[[3,15],carburetor,11],[[5],carburetor,8],[[10,12,13,55,71],clutch,7],
  [[18,72],rail,6],[[19,20,21,22,46,61],cutter,6],[[47],pitch,7],
- [[17,24,27,39,43,44],notch,7],[[25,26],escapeMap,6],[[23,48],slope,6],
- [[36,51],perpendicular,6],[[29,30],limbs,7],[[31],compression,9],[[32],helmet,7],
- [[33,34,59,68],heads,6],[[60],radius,6],
- [[7,38,70],plug,5],[[16],kickback,4],[[53],log,5],[[49,50],hinge,4],
+ [[17,27,39],notch,7],[[24],dimensions,7],[[43],recoil,8],[[44],opening,9],[[25,26],escapeMap,6],[[23,48],slope,6],
+ [[36],sapling,6],[[51],brokenTop,12],[[29,30],limbs,7],[[31],compression,12],[[32],helmet,7],
+ [[33,59,68],heads,6],[[34],heads,10],[[60],radius,6],
+ [[7,38,70],plug,5],[[16],kickback,4],[[53],log,11],[[49,50],hinge,4],
  [[1,9,56,62],engine,5],[[8,41],mix,9],[[14],fill,7],[[11,42,63],chain,6],
  [[6,57],ignition,4],[[4,65],machine,5],[[28,40,52,66],trees,5],
  [[37,45],timber,5],[[35,58],filing,4],[[54],timeSheet,6],[[67],glove,3],[[69],documents,4]
