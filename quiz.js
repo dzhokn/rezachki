@@ -785,11 +785,22 @@ const Q={
 let s={last:{},star:[],best:null},key='bmt-dec26-v1'
 try{s=JSON.parse(localStorage.getItem(key))||s}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{document.querySelector('#notice').textContent='Браузърът не запазва напредъка.';document.querySelector('#notice').className='storageError'}}
+const nearbyPhoto=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  if(isIntersecting){
+   target.classList.add('nearby')
+   nearbyPhoto.unobserve(target)
+  }
+ }
+},{rootMargin:'240px 0px'})
 function show(h){
  let active=['#mistakes','#practice','#library'].includes(location.hash)?location.hash:'#home'
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash===active))
  profile()
+ nearbyPhoto.disconnect()
  app.innerHTML=h
+ const mini=app.querySelector('.mini')
+ if(mini)nearbyPhoto.observe(mini)
  const round=app.querySelector('.round')
  document.body.classList.toggle('playing',!!round||!!app.querySelector('.win'))
  if(round){

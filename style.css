@@ -16,8 +16,13 @@ main{min-height:70vh;padding-bottom:46px}
 .hero,.banner{position:relative;isolation:isolate;border-radius:26px;margin:6px 0 34px;background:#10251c;color:#fff;overflow:hidden;padding:clamp(28px,4.4vw,62px)}
 .hero:after{display:none}
 .hero:before,.banner:before,.mini:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,23,16,.91),rgba(7,21,15,.58) 33%,transparent 72%),var(--photo) center/cover;z-index:-1;animation:zoom .95s ease-out}
-.hero{--photo:url('forest0.jpg')}
-.banner,.mini{--photo:url('forest1.jpg')}
+.hero{--photo:url('forest0-1440.webp')}
+.mini{--photo:none;background:#102f26}
+.banner,.mini.nearby{--photo:url('forest1-1440.webp')}
+@media(min-width:821px),(min-resolution:2.5dppx){
+ .hero{--photo:url('forest0-2172.webp')}
+ .banner,.mini.nearby{--photo:url('forest1-2172.webp')}
+}
 .banner:before,.mini:before{background:linear-gradient(90deg,#061e17ed,#0d271966 65%,transparent),var(--photo) center/cover}
 .hero h1,.banner h1{font-size:clamp(42px,5vw,68px);font-weight:770;line-height:1.04;letter-spacing:-.048em;margin:19px 0}
 .kicker{display:flex;align-items:center;gap:11px;font-size:12px;letter-spacing:2px;font-weight:750;text-transform:uppercase}
