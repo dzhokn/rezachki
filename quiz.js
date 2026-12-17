@@ -955,15 +955,14 @@ ${done?'':warning?'<p class=caution>Въпрос за изпита · Ключъ
 </div>${a.map((t,j)=>`<button class="option ${done?j===c?(warning?'warn':'yes'):j===v?(warning?'dim':'no'):'dim':''}" ${done?'inert':''} onclick="choose(${j})"><b>${done&&j===c?(warning?'Ключ':'✓'):done&&j===v?(warning?'Избор':'×'):'АБВ'[j]}</b><span>${t.trim()}</span></button>`).join('')}
 ${done?`<section class="response ${ok?'right':'retry'}" role=status><div class=row><strong>${ok?(warning?'Съвпада с учебния ключ':(g.streak>1&&g.streak%5===0?'Страхотна серия!':'Точно така!')):warning?'Разлика с ключа':'Ще опиташ пак'}</strong><b class=points>${ok?'+10 XP':'Ключ · '+'АБВ'[c]}</b></div>
 <p class="${warning?'warn':''}">${w}</p></section>
-${i===18?idleDemo():''}
+${lesson(i)}
 <button class="primary advance" onclick="advance()">${n===limit?'Виж новия си ранг':g.todo[0]===i?'Опитай отново':'Следващ въпрос'} →</button>
-${i===18?idleWhy():`<details class=deeper><summary>${[2,3,5,15].includes(i)||sketch(i)?'Виж схемата и примера':'Разгледай примера'}</summary>${lesson(i)}</details>`}`:''}
+`:''}
 </article>`)
  if(done&&animated){
  const next=document.querySelector('.advance')
  next.focus({preventScroll:true})
- if(i===18||document.querySelector('.response').getBoundingClientRect().bottom>innerHeight-100)document.querySelector('.response').scrollIntoView({block:'start'})
- else if(next.getBoundingClientRect().bottom>innerHeight&&!matchMedia('(max-width:820px)').matches)next.scrollIntoView({block:'end'})
+ document.querySelector('.response').scrollIntoView({block:'start'})
  }
 }
 function choose(v){
@@ -1864,7 +1863,7 @@ function cuttingHeads(i){
 function sketch(i){
  if([10,12,13,55,71].includes(i))return clutchLesson(i)
  if([59,33,68].includes(i))return cuttingHeads(i)
- if(i===9)return ''
+ if(i===16)return films(i)
 
 const red='#b23c24',blue='#0067a2',green='#13634d',wood='#f2d29a'
 const L=(x,y,X,Y,c=green,w=2)=>`<path d="M${x} ${y}L${X} ${Y}" stroke="${c}" stroke-width="${w}"/>`
@@ -1881,8 +1880,6 @@ if(i===43)a+=L(110,108,210,108,blue)+A(111,108,111,86,red)+T(136,130,'преви
 if(i===44)a+='<path d="M237 108 A27 27 0 0 0 229 89" fill="none" stroke="#bd4526" stroke-width="3"/>'+T(254,102,'45°',red)
 }else if(i===25)return hazard()
 else if(i===26)a=C(160,69,20,wood)+A(160,47,160,6)+T(221,23,'падане')+A(145,84,86,140,blue)+A(175,84,234,140,blue)+T(55,123,'изход',blue)+T(264,123,'изход',blue)+L(160,94,160,132,red)+T(160,150,'задна ос',red)
-else if(has(49,50))a=C(126,84,60,wood)+`<path fill="${blue}" d="M72 74H180L180 ${i===49?81:94}H72Z"/>`+A(126,72,126,6)+T(84,17,'цел')+T(242,112,i===49?'вляво е по-широка':'равна ширина',blue)+(i===49?A(138,64,197,14,red)+T(244,30,'наклон',red):'')
-else if(i===16)a='<path d="M30 58H242a33 33 0 0 1 0 66H30Z" fill="#d9e3df" stroke="#214b40"/><path d="M242 58a33 33 0 0 1 33 33" stroke="#bf3523" fill="none" stroke-width="10"/>'+T(149,26,'опасен сектор',red)+A(210,26,262,60,red)+T(116,97,'шина')
 else if(has(19,20,21,22,46,61)){
 a='<path d="M25 121V67H61L73 103H130Q183 94 145 48L270 59V121Z" fill="#c6d9d4" stroke="#28594f" stroke-width="2"/>'+T(62,142,'ограничител')+T(223,142,'режещ зъб')
 if(has(21,22))a+=L(42,48,145,48,red)+L(56,67,103,67,red)+A(92,67,92,48,red)+T(110,30,i===21?'разлика 0,65 мм':'разлика по шаблон',red)
@@ -1891,15 +1888,12 @@ if(i===20)a+=L(145,48,270,48,red)+T(207,34,'спад 5°',red)
 if(i===61)a+=L(250,58,250,81,red,4)+A(144,36,244,36,blue)+T(169,22,'скъсяване към отметката',blue)
 }else if(i===47)a=L(40,78,280,78,'#b3c8c0',35)+[60,160,260].map((x,j)=>C(x,78,12)+T(x,83,j+1)).join('')+L(60,47,260,47,blue,3)+T(160,32,'2 стъпки · 19,05 мм',blue)+L(60,109,160,109,red,3)+T(110,131,'1 стъпка',red)
 else if(has(34,60))a=C(154,79,52,wood)+(i===34?'<path d="M154 79V27A52 52 0 0 1 206 79Z" fill="#c73f26"/>'+T(154,19,'12')+T(218,84,'3')+T(154,148,'6')+T(90,84,'9')+T(258,45,'опасност',red):A(154,79,206,79,red)+C(154,79,4)+T(181,67,'10 м',red)+T(154,151,'учебен радиус'))
-else if(has(31,53)){
+else if(i===31){
 a=L(32,77,145,77,wood,32)+L(176,77,294,77,wood,32)+L(42,94,42,122,green,14)+L(134,94,134,122,green,14)+L(187,94,187,122,green,14)+L(216,94,216,122,green,14)+T(86,145,'мост')+T(241,145,'надвес')+A(87,14,87,57)+A(284,14,284,57)+L(54,63,120,63,red,6)+L(220,91,251,91,red,6)+T(26,42,'натиск',red)+T(262,114,'натиск',red)
 }else if(i===48)a=L(24,22,215,128,wood,12)+L(215,128,306,128,wood,12)+A(55,22,221,113,red)+T(200,43,'плъзгане',red)+T(238,151,'край на склона')
 else if(i===23)a=A(84,26,84,135,red)+A(84,26,210,119,blue)+T(64,15,'надолу',red)+T(236,85,'косо',blue)
-else if(i===62)a=[40,58,76,94,112].map(y=>L(125,y,245,y,green,8)+A(44,y+8,236,y+8,blue)).join('')+T(78,26,'въздух',blue)+T(190,142,'охлаждащи ребра')
 else if(has(36,51))a=L(55,125,240,32,wood,16)+L(133,44,178,134,blue,4)+T(214,98,'90°',blue)+T(84,20,i===36?'ос на стъблото':'равнина в план')+T(241,145,'перпендикуляр',blue)
-else if(has(7,38,70))a=L(130,20,130,80,green,14)+L(90,20,90,103,blue,9)+L(86,103,149,103,blue,9)+L(130,80,130,99,red,3)+T(221,51,'електрод')+A(181,48,140,48)+T(222,94,'междина',red)+A(186,90,141,90,red)+T(157,135,'искров промеждутък')
 else if(has(29,30))a=L(36,79,284,79,wood,34)+(i===29?[80,160,240].map(x=>L(x,79,x+23,32)+L(x,79,x+23,126)).join('')+T(158,18,'повтарящи се групи'):T(160,143,'оператор')+T(160,84,'стъбло')+L(67,40,248,40,blue,10)+T(160,26,'шина',blue))
-else if(has(1,56))a=[80,235].map((x,j)=>L(x-31,20,x-31,108,green,5)+L(x+31,20,x+31,108,green,5)+L(x-31,20,x+31,20)+L(x-28,j?77:49,x+28,j?77:49,blue,15)+A(x,j?35:100,x,j?64:62,red)+T(x,140,j?'ход надолу':'ход нагоре')).join('')
 else if(i===72)a='<rect x="34" y="24" width="250" height="32" rx="16" fill="#d4e3df"/><rect x="34" y="86" width="250" height="32" rx="16" fill="#d4e3df"/><path d="M49 56H269" stroke="green" stroke-width="4"/><path d="M49 118Q160 162 269 118" fill="none" stroke="#bf4521" stroke-width="4"/>'+T(160,45,'без провисване')+T(160,107,'провисване',red)
 return a?`<svg class="study" viewBox="0 0 320 158" role="img" aria-label="${lessons[i].slice(0,3).join(' · ')}">${a}</svg><center><small>Учебна схема · без мащаб</small></center>`:''}
 
@@ -1936,8 +1930,8 @@ return `<section class="idleDemo"><p>Следи <b>жълтото звено</b>
 }
 function lesson(i){
 if(i===18)return idleDemo()+idleWhy()
-let [a,b,c,q,r]=lessons[i]
-return `<div class="steps">${[a,b,c].map((t,j)=>'<div><small>0'+(j+1)+'</small><br>'+t+'</div>').join('')}</div>${[2,3,5,15].includes(i)?carb(i):sketch(i)}<details class="case"><summary>Провери се · ${q}</summary><p>${r}</p>${i===15?'<a target="_blank" rel="noopener" href="https://www.husqvarna.com/hbd/tdrdownload/v2/pub000106514/doc000269267/OM/yGLcGKyQiWnhwB0eU6gP6HkRbAA#page=25">Husqvarna · винтове L, H и T ↗</a>':''}</details>`}
+let [,,,q,r]=lessons[i]
+return `${films(i)||([2,3,5,15].includes(i)?carb(i):sketch(i))}<details class="case"><summary>Провери се · ${q}</summary><p>${r}</p>${i===15?'<a target="_blank" rel="noopener" href="https://www.husqvarna.com/hbd/tdrdownload/v2/pub000106514/doc000269267/OM/yGLcGKyQiWnhwB0eU6gP6HkRbAA#page=25">Husqvarna · винтове L, H и T ↗</a>':''}</details>`}
 function fragment(i,v){return '#q='+i+(v==null?'':'&a='+'abc'[v])}
 const online=location.protocol!=='file:'&&(/^(www\.)?rezachki\.xyz$/.test(location.hostname)||['127.0.0.1','localhost'].includes(location.hostname))
 function addressKey(){
@@ -1991,13 +1985,13 @@ if(r.exam)s.best=Math.max(s.best||0,n);s.run=null;save();addr()
 show(`<article class=results><h1>${n} / ${r.ids.length}</h1>${gain?'<span class=points>+'+gain+' XP</span>':''}<h2>${r.exam?n>=22?'Покриваш учебната цел':'До целта остават '+(22-n)+' верни отговора':'Завършено упражнение'}</h2>
 ${bad.length?`<button class=primary onclick="start([${bad}])">Повтори грешките · ${bad.length}</button>`:''} <button onclick="home()">Към началото</button><h3>Преглед на отговорите</h3>${r.ids.map((i,j)=>`<details ${bad.includes(i)?'open':''}><summary>${bad.includes(i)?'✗':'✓'} ${label(i)} · ${Q[i][0]}</summary>${explainTerm(i)}${reason(i,r.ans[j])}</details>`).join('')}</article>`)}
 document.onkeydown=e=>{
-if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return
+if(e.target.closest?.("lesson-film")||e.repeat||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return
 if(app.querySelector('.play')){
  if(/^[123]$/.test(e.key))choose(+e.key-1)
  if(e.key==='ArrowRight')advance()
  return
 }
-if(e.repeat||!s.run||!app.querySelector('.track')||!app.querySelector('button[onclick^="star("]'))return;if('123'.includes(e.key)&&e.key.length===1)pick(+e.key-1);if(e.key==='ArrowRight'&&s.run.ans.length>s.run.at)next()}
+if(e.target.closest?.("lesson-film")||e.repeat||!s.run||!app.querySelector('.track')||!app.querySelector('button[onclick^="star("]'))return;if('123'.includes(e.key)&&e.key.length===1)pick(+e.key-1);if(e.key==='ArrowRight'&&s.run.ans.length>s.run.at)next()}
 const cards=[
 ['Студен старт на земята','Защо включваш спирачката преди да дръпнеш? Кога сменяш положението на смукача?','Ustr3',[
 'Показвам модела и органите за управление. Това е пример за бензинов трион със задна ръкохватка и ръчен смукач. Моделът T435 е с горна ръкохватка. За него не прилагам фиксирането с крак.',

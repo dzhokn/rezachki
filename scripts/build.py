@@ -34,11 +34,11 @@ def build(path,title,description):
 <meta name="twitter:image" content="{image}">
 <!-- /preview -->"""
     page=re.sub('<!-- preview -->.*?<!-- /preview -->',lambda _:tags,template,flags=re.S)
-    for asset in ('style.css','quiz.js'):
+    for asset in ('style.css','films.js','quiz.js'):
         version=hashlib.sha256((root/asset).read_bytes().replace(b'\r\n',b'\n')).hexdigest()[:10]
         page=re.sub(re.escape(asset)+r'(?:\?v=[0-9a-f]+)?',asset+'?v='+version,page)
     if path:
-        page=page.replace('href="style.css','href="/style.css').replace('src="quiz.js','src="/quiz.js')
+        page=page.replace('href="style.css','href="/style.css').replace('src="films.js','src="/films.js').replace('src="quiz.js','src="/quiz.js')
     out=root/path/'index.html'
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(page,encoding='utf8')
