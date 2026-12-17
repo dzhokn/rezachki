@@ -1,10 +1,21 @@
-"""Refresh social previews and versioned assets after editing index.html, quiz.js or style.css."""
+"""Validate animation coverage and refresh social previews and versioned assets."""
 from pathlib import Path
 from html import escape
 import json,re,hashlib
 root=Path(__file__).resolve().parent.parent
 script=(root/'quiz.js').read_text(encoding='utf8')
 bank=json.JSONDecoder().raw_decode(script.split('const Q=',1)[1])[0]
+films=(root/'films.js').read_text(encoding='utf8')
+# Each entry in the scene registry is [question IDs, drawing function, seconds].
+registry=films.split('const scenes=new Map()',1)[1].split('scenes.set(',1)[0]
+covered=set()
+for ids,seconds in re.findall(r'\[\s*(\[[\d,\s]+\])\s*,\s*\w+\s*,\s*(\d+)\s*\]',registry):
+    for number in json.loads(ids):
+        if str(number) in covered or not 0 < int(seconds) <= 15:
+            raise ValueError(f'Check duplicate or invalid animation duration for question {number}')
+        covered.add(str(number))
+if covered != set(bank):
+    raise ValueError(f'Question/animation mismatch: {sorted(covered ^ set(bank),key=int)}')
 template=(root/'index.html').read_text(encoding='utf8')
 base='https://rezachki.xyz/'
 image=base+'share-bg.jpg'

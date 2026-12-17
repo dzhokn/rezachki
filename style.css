@@ -84,7 +84,7 @@ summary{padding:17px 0}
 main>*,details[open]>:not(summary){animation:rise .32s ease-out}
 @media(max-width:950px){header{height:auto;padding:15px 0}nav{width:100%;order:3;justify-content:center}nav a{font-size:14px;padding:8px 12px}.tiles,.grid{grid-template-columns:repeat(2,1fr)}.hero:before{background-position:60% center}.lessonList{grid-template-columns:1fr}}
 @media(max-width:640px){.hero,.banner{margin:2px 0 18px;padding:24px 19px;border-radius:19px}.hero{padding-top:172px}.hero:before{background:linear-gradient(0deg,#0b2119 44%,transparent 83%),var(--photo) right top/auto 55% no-repeat}.hero h1{font-size:39px;margin:10px 0}.hero p,.banner p{font-size:15px;margin:10px 0 18px}.hero h1 br{display:none}.brand{font-size:22px}.brand svg{height:37px;width:37px}header{gap:9px}.meter{font-size:13px;padding:0}nav{justify-content:space-between;gap:2px}nav a{font-size:13px;padding:8px 5px}.kicker{font-size:10px;letter-spacing:1.4px}.tile{padding:14px}.tile .arr{right:12px;top:13px}.tile strong{font-size:16px;line-height:1.25}.tile small{font-size:13px}.tiles,.grid{gap:9px}.topic{font-size:14px;padding:13px}.mini{padding:22px}.row .textlink{font-size:14px}.lessonList article{padding:17px}.dashboard .row{margin-top:16px}.dashboard h2{font-size:22px}.banner h1{font-size:36px}.grid{grid-template-columns:1fr}.primary,.gold{padding:13px 16px;gap:13px}.lessonList .row{gap:9px;font-size:14px}}
-@media(prefers-reduced-motion:reduce){*:not(.idleDemo .creep .rail),*:before{animation:none!important;transition:none!important}}.meter button,.rankline,.grade{display:flex;align-items:center;text-align:left;gap:12px}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}.meter button,.rankline,.grade{display:flex;align-items:center;text-align:left;gap:12px}
 .meter button{background:#fff;font-size:13px;font-weight:700;line-height:1.25;padding:7px 14px 7px 7px;gap:9px}
 .meter b,.rankline strong{display:block;color:#a33e08;letter-spacing:.3px;font-weight:850;font-variant-numeric:tabular-nums}
 .medal{display:grid;place-items:center;min-width:36px;height:36px;font-size:22px;border-radius:10px;background:#fff0d4}
@@ -144,21 +144,10 @@ footer .reset{color:#fff;padding-left:0}
 @keyframes fire{0%{transform:rotate(var(--angle)) translateY(0);opacity:0}12%{opacity:1}72%{opacity:.9}100%{opacity:0;transform:translateY(25px) rotate(var(--angle)) translateY(var(--dist)) scale(.35)}}
 @media(max-width:650px){.meter button{font-size:11px;max-width:155px;padding:5px 7px}.medal{min-width:30px;height:30px;font-size:18px}.rankline{gap:9px;font-size:14px;padding:13px;flex-wrap:wrap}.rankline .track{flex-basis:100%;order:5;height:7px;margin:0}.rankline strong{margin-left:auto}.hero .gold,.hero .outline{font-size:14px;min-width:0;padding:13px 12px}.hero p{margin:9px 0 15px}.hero h1{font-size:35px}.play .option{padding:12px;gap:9px}.play .row{font-size:14px;gap:6px}.play .track{margin:10px 0}.play .sub{font-size:13px}.flame{padding:4px 6px;font-size:12px}.win{padding:26px 15px}.trophy{width:95px;height:95px;font-size:50px}.win .gold{font-size:15px}.response{padding:12px}.play h2{margin:8px 0 12px}.grade small{font-size:12px}}
 @media(max-width:360px){.brand{font-size:18px;gap:5px}.meter button{max-width:142px}.actions{gap:6px}.hero .gold,.hero .outline{padding:12px 9px;font-size:13px}}
-@media(prefers-reduced-motion:reduce){.burst{display:none}}.storageError{display:block;position:fixed;bottom:0;left:0;right:0;background:#fbeac4;color:#89320b;text-align:center;padding:8px;z-index:10}.sawPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.sawPanel{padding:10px;border-radius:14px;text-align:center;font-size:15px}
-.sawPanel svg{display:block;width:100%;margin:auto;max-width:380px}
-.sawPanel.still{color:#145734;background:#ebf7ee;border:1px solid #97c5a3}
-.sawPanel.creep{color:#9e311b;background:#fff2eb;border:1px solid #f1b296}
-.idleDemo .row{margin:9px 0;font-size:14px}
-.idleDemo small{font-weight:500;flex:1}
-
-@keyframes creepChain{to{stroke-dashoffset:-100}}
-.idleDemo .creep .rail{animation:creepChain 5s linear infinite}
-.idleDemo.paused .creep .rail{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.burst{display:none}}.storageError{display:block;position:fixed;bottom:0;left:0;right:0;background:#fbeac4;color:#89320b;text-align:center;padding:8px;z-index:10}
 .words{border:0;margin:0 0 10px;padding:0;color:#315b50;font-size:15px}
 .words summary{padding:5px 0;font-weight:600}
 .words[open]{background:#edf4ef;border-radius:12px;padding:5px 12px 12px}
-@media(max-width:680px){.sawPair{grid-template-columns:1fr}.sawPanel{padding:7px}.sawPanel svg{max-width:305px}}
 nav svg,.exitGame{display:none}
 html{scroll-padding-bottom:96px}
 body{overflow-wrap:anywhere}
@@ -299,8 +288,6 @@ button:not(:disabled):hover:not(:active){transform:none}
 .round .actionShelf .advance{border-radius:15px;margin:0;display:flex;align-items:center}
 .round details summary{line-height:1.4}
 .round svg{max-width:100%}
-.round .idleDemo .row{display:block}
-.round .idleDemo small{display:block;padding:4px}
 .win{margin:4px var(--edge) 15px}
 .win br{display:none}
 .results button{width:100%;margin:6px 0;justify-content:center}
@@ -341,3 +328,10 @@ lesson-film svg{display:block;width:100%;background:radial-gradient(ellipse at c
 .filmControls small{white-space:nowrap;font-variant-numeric:tabular-nums;color:#193d3b}
 lesson-film .filmControls button{width:93px;min-height:44px;margin:0;padding:4px;background:transparent;color:#125541;border:none;box-shadow:none;font-size:15px}
 lesson-film .filmControls button:hover{background:#d7eae0}
+lesson-film .filmControls .expandFilm{width:44px;font-size:23px}
+body:has(lesson-film.enlarged){overflow:hidden}
+lesson-film.enlarged{position:fixed;inset:0;z-index:500;max-width:none;margin:0!important;border-radius:0;display:flex;flex-direction:column;justify-content:center;background:#e3efeb}
+lesson-film.enlarged svg{min-height:0;flex:1}
+lesson-film.enlarged .filmCaption{text-align:center;font-size:clamp(15px,2.4vw,21px);min-height:0}
+lesson-film.enlarged .filmControls{padding-bottom:max(5px,env(safe-area-inset-bottom))}
+@media(max-width:390px){.filmControls{gap:4px;padding-inline:4px}}

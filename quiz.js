@@ -1018,8 +1018,7 @@ const clips=[
 [25,3,'Оглеждаш само дървото пред теб','Сух клон, пречупен връх или нестабилно съседно дърво може да падне при раздвижване на короните.','Провери и пространството над площадката и изходите. Ако има висящи части или закачено дърво, спри, изолирай зоната и уведоми ръководителя.','Анализ на смъртен инцидент. Проследи как съседно опасно дърво променя оценката на риска.','gsAIm0Z-YY4','WorkSafeBC']]
 function mistakes(){addr('#mistakes');show(`<div class=banner><div class=kicker>Безопасност на терен</div><h1>Най-чести грешки</h1><p>Разпознай риска в шест ситуации. Видеата са на английски и изискват интернет. Последните две разглеждат тежки инциденти.</p></div>
 <div class=filters>${['Всички','Рязане','Поддръжка','Поваляне'].map((t,j)=>`<button aria-pressed="${!j}" onclick="filterClips(${j})">${t}</button>`).join('')}</div>
-<section class=lessonList>${clips.map(([id,cat,title,risk,fix,watch,v,author],j)=>`<article data-cat="${cat}"><span class=tag>Ситуация 0${j+1}</span><h2>${title}</h2>${id===25?hazard():sketch(id)}<p>${risk}</p><p class=note><b>Как да я избегнеш</b><br>${fix}</p><div class=media><small>${author} · EN</small><p>${watch}</p><div class=player></div><div class=row>${location.protocol==='file:'?'':`<button class=primary onclick="playClip(this,${j})">▶ Видео</button>`}<a href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">YouTube ↗</a><a href="#q=${id}">Към въпроса →</a></div></div></article>`).join('')}</section><p class=muted>Ситуациите са подбрани за обучение и не са статистическа класация. <a href="https://www.osha.gov/etools/logging/manual-operations/logger/chain-saw/saw-operation">Безопасност при работа · OSHA ↗</a></p>`)}
-function hazard(){return '<svg class=study viewBox="0 0 320 158" role="img" aria-label="Пречупен клон над работната зона"><path fill="#d2e8de" d="M25 92L72 4L120 92ZM180 100L238 9L303 100Z"/><path stroke="#725332" stroke-width="12" d="M72 40V140M238 49V140"/><path stroke="#af4019" stroke-width="7" d="M77 58L144 40L153 54L171 68"/><path stroke="#af4019" stroke-width="2" stroke-dasharray="4" d="M155 66V117"/><ellipse cx="153" cy="127" rx="46" ry="10" fill="#ffb584"/><text x="99" y="23" font-size="13">висящ клон</text><text x="112" y="153" font-size="13">опасна зона</text></svg><center><small>Учебна схема · без мащаб</small></center>'}
+<section class=lessonList>${clips.map(([id,cat,title,risk,fix,watch,v,author],j)=>`<article data-cat="${cat}"><span class=tag>Ситуация 0${j+1}</span><h2>${title}</h2>${films(id)}<p>${risk}</p><p class=note><b>Как да я избегнеш</b><br>${fix}</p><div class=media><small>${author} · EN</small><p>${watch}</p><div class=player></div><div class=row>${location.protocol==='file:'?'':`<button class=primary onclick="playClip(this,${j})">▶ Видео</button>`}<a href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">YouTube ↗</a><a href="#q=${id}">Към въпроса →</a></div></div></article>`).join('')}</section><p class=muted>Ситуациите са подбрани за обучение и не са статистическа класация. <a href="https://www.osha.gov/etools/logging/manual-operations/logger/chain-saw/saw-operation">Безопасност при работа · OSHA ↗</a></p>`)}
 function stopClips(){document.querySelectorAll('.player').forEach(el=>{el.replaceChildren();let btn=el.parentElement.querySelector('button');if(btn)btn.textContent='▶ Видео'})}
 function filterClips(k){stopClips();document.querySelectorAll('.filters button').forEach((el,j)=>el.setAttribute('aria-pressed',j===k));document.querySelectorAll('[data-cat]').forEach(el=>el.hidden=!!k&&Number(el.dataset.cat)!==k)}
 function playClip(btn,j){let box=btn.closest('.media').querySelector('.player'),on=box.childElementCount;stopClips();if(on)return;btn.textContent='Затвори';box.innerHTML=`<iframe title="${clips[j][2]}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen src="https://www.youtube-nocookie.com/embed/${clips[j][6]}?autoplay=1"></iframe>`}
@@ -1860,79 +1859,12 @@ function cuttingHeads(i){
  <circle r="6" fill="white"/><text y="62" text-anchor="middle" font-weight="700" font-size="12">${name}</text></g>`).join('')}</svg>`
 }
 
-function sketch(i){
- if([10,12,13,55,71].includes(i))return clutchLesson(i)
- if([59,33,68].includes(i))return cuttingHeads(i)
- if(i===16)return films(i)
-
-const red='#b23c24',blue='#0067a2',green='#13634d',wood='#f2d29a'
-const L=(x,y,X,Y,c=green,w=2)=>`<path d="M${x} ${y}L${X} ${Y}" stroke="${c}" stroke-width="${w}"/>`
-const T=(x,y,t,c=green)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-weight="700" font-size="13">${t}</text>`
-const C=(x,y,r,f='white',s=green)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="2"/>`
-const A=(x,y,X,Y,c=green)=>L(x,y,X,Y,c,3)+`<path transform="translate(${X} ${Y}) rotate(${Math.atan2(Y-y,X-x)*180/Math.PI})" d="M0 0l-11 -5v10Z" fill="${c}"/>`
-let a='',has=(...ids)=>ids.includes(i)
-if(i===32)a='<path d="M98 68Q97 17 155 17Q203 17 211 59L228 63V71H96Z" fill="#ff892d" stroke="#5b391c" stroke-width="2"/><path d="M168 72H217L210 133L165 127Z" fill="#c6e4ed" stroke="#196680" stroke-width="3"/><rect x="114" y="66" width="38" height="51" rx="14" fill="#164438"/><rect x="120" y="72" width="26" height="39" rx="10" fill="#ff892d"/>'+T(47,29,'каска')+A(73,26,118,40)+T(49,120,'антифони')+A(85,114,118,101)+T(273,100,'щит')+A(251,96,206,102)
-else if(has(17,24,27,39,43,44)){
-a='<path fill="#f3d9ac" stroke="#67431d" d="M60 12V145H260V108H210L260 58V12Z"/><path d="M60 86H185" stroke="white" stroke-width="7"/>'+
-L(60,86,185,86,blue,3)+L(185,86,210,86,red,9)+T(114,72,'основен ряз',blue)+T(281,100,'засек')+T(185,31,'ивица',red)+A(185,36,197,79,red)+A(264,36,316,36)+T(290,25,'падане')
-if(i===17)a+=L(210,119,260,119,red,3)+T(235,138,'¼ D',red)+T(128,133,'D = диаметър')
-if(i===43)a+=L(110,108,210,108,blue)+A(111,108,111,86,red)+T(136,130,'превишение',red)
-if(i===44)a+='<path d="M237 108 A27 27 0 0 0 229 89" fill="none" stroke="#bd4526" stroke-width="3"/>'+T(254,102,'45°',red)
-}else if(i===25)return hazard()
-else if(i===26)a=C(160,69,20,wood)+A(160,47,160,6)+T(221,23,'падане')+A(145,84,86,140,blue)+A(175,84,234,140,blue)+T(55,123,'изход',blue)+T(264,123,'изход',blue)+L(160,94,160,132,red)+T(160,150,'задна ос',red)
-else if(has(19,20,21,22,46,61)){
-a='<path d="M25 121V67H61L73 103H130Q183 94 145 48L270 59V121Z" fill="#c6d9d4" stroke="#28594f" stroke-width="2"/>'+T(62,142,'ограничител')+T(223,142,'режещ зъб')
-if(has(21,22))a+=L(42,48,145,48,red)+L(56,67,103,67,red)+A(92,67,92,48,red)+T(110,30,i===21?'разлика 0,65 мм':'разлика по шаблон',red)
-if(has(46,19))a+=C(132,68,34,'#c7e9fb',blue)+T(127,74,'пила',blue)+L(79,48,145,48,red)+T(153,26,i===46?'⅕ над горната стена':'предна стена',red)+A(198,30,165,63,red)
-if(i===20)a+=L(145,48,270,48,red)+T(207,34,'спад 5°',red)
-if(i===61)a+=L(250,58,250,81,red,4)+A(144,36,244,36,blue)+T(169,22,'скъсяване към отметката',blue)
-}else if(i===47)a=L(40,78,280,78,'#b3c8c0',35)+[60,160,260].map((x,j)=>C(x,78,12)+T(x,83,j+1)).join('')+L(60,47,260,47,blue,3)+T(160,32,'2 стъпки · 19,05 мм',blue)+L(60,109,160,109,red,3)+T(110,131,'1 стъпка',red)
-else if(has(34,60))a=C(154,79,52,wood)+(i===34?'<path d="M154 79V27A52 52 0 0 1 206 79Z" fill="#c73f26"/>'+T(154,19,'12')+T(218,84,'3')+T(154,148,'6')+T(90,84,'9')+T(258,45,'опасност',red):A(154,79,206,79,red)+C(154,79,4)+T(181,67,'10 м',red)+T(154,151,'учебен радиус'))
-else if(i===31){
-a=L(32,77,145,77,wood,32)+L(176,77,294,77,wood,32)+L(42,94,42,122,green,14)+L(134,94,134,122,green,14)+L(187,94,187,122,green,14)+L(216,94,216,122,green,14)+T(86,145,'мост')+T(241,145,'надвес')+A(87,14,87,57)+A(284,14,284,57)+L(54,63,120,63,red,6)+L(220,91,251,91,red,6)+T(26,42,'натиск',red)+T(262,114,'натиск',red)
-}else if(i===48)a=L(24,22,215,128,wood,12)+L(215,128,306,128,wood,12)+A(55,22,221,113,red)+T(200,43,'плъзгане',red)+T(238,151,'край на склона')
-else if(i===23)a=A(84,26,84,135,red)+A(84,26,210,119,blue)+T(64,15,'надолу',red)+T(236,85,'косо',blue)
-else if(has(36,51))a=L(55,125,240,32,wood,16)+L(133,44,178,134,blue,4)+T(214,98,'90°',blue)+T(84,20,i===36?'ос на стъблото':'равнина в план')+T(241,145,'перпендикуляр',blue)
-else if(has(29,30))a=L(36,79,284,79,wood,34)+(i===29?[80,160,240].map(x=>L(x,79,x+23,32)+L(x,79,x+23,126)).join('')+T(158,18,'повтарящи се групи'):T(160,143,'оператор')+T(160,84,'стъбло')+L(67,40,248,40,blue,10)+T(160,26,'шина',blue))
-else if(i===72)a='<rect x="34" y="24" width="250" height="32" rx="16" fill="#d4e3df"/><rect x="34" y="86" width="250" height="32" rx="16" fill="#d4e3df"/><path d="M49 56H269" stroke="green" stroke-width="4"/><path d="M49 118Q160 162 269 118" fill="none" stroke="#bf4521" stroke-width="4"/>'+T(160,45,'без провисване')+T(160,107,'провисване',red)
-return a?`<svg class="study" viewBox="0 0 320 158" role="img" aria-label="${lessons[i].slice(0,3).join(' · ')}">${a}</svg><center><small>Учебна схема · без мащаб</small></center>`:''}
-
-
 function idleWhy(){return `<details class="case"><summary>Как работи двигателят, без да движи веригата?</summary><p>Между двигателя и веригата има автоматична връзка, наречена съединител. На празен ход тя е прекъсната. При подаване на газ съединителят предава въртенето на двигателя към веригата.</p><p>Включената спирачка може да скрие проблема, защото задържа веригата. За проверка следвай ръководството на своя модел и инструктора.</p><a href="https://www-static-nw.husqvarna.com/hbd/tdrdownload/v2/pub000093432/doc000235963/OM/pjdL9NfT6sqCAZycFfvZqkv6aTQ#page=25" target="_blank" rel="noopener">Husqvarna · ръководство, стр. 25 ↗</a></details>`}
-function idleDemo(){
-const loop='M120 78H340a22 22 0 0 1 0 44H120a22 22 0 0 1 0-44Z'
-const saw=moving=>`<div class="sawPanel ${moving?'creep':'still'}">
-<strong>${moving?'✕ Опасно · Веригата пълзи':'✓ Правилно · Веригата стои'}</strong>
-<svg viewBox="0 20 382 130" role="img" aria-label="${moving?'Жълтите звена се движат бавно покрай синия показалец':'Жълтото звено стои точно над синия показалец'}">
-<ellipse cx="176" cy="139" rx="162" ry="5" fill="#172f2914"/>
-<path d="${loop}" fill="#b9c9cc" stroke="#142b30" stroke-width="9"/>
-<path d="${loop}" fill="none" stroke="#283b40" stroke-width="14" pathLength="600" stroke-dasharray="6 14" class="rail"/>
-<path d="${loop}" fill="none" stroke="#ecf1f0" stroke-width="3" pathLength="600" stroke-dasharray="2 8" class="rail"/>
-<path d="${loop}" fill="none" stroke="#ffca09" stroke-width="9" pathLength="600" stroke-dasharray="9 91" class="rail"/>
-<path d="M168 91H330Q355 100 330 109H168" fill="#dbe4e6"/>
-<path d="M211 100l10-13 10 13z" fill="#0058ad"/>
-<path d="M221 101v9" stroke="#0058ad" stroke-width="4"/>
-<circle cx="341" cy="100" r="4" fill="#567076"/>
-<path d="M66 74H23L10 111H64M76 72L69 49Q69 43 79 43H110Q118 43 118 63" fill="none" stroke="#182d2e" stroke-width="10" stroke-linejoin="round"/>
-<path d="M54 68H25L32 62H69M12 118H80V132H9Z" fill="#d8530b"/>
-<path d="M49 73L65 56H118L140 79L151 126L141 133H44Z" fill="#f97319" stroke="#83350c" stroke-width="2"/>
-<path d="M52 80H100L110 124H45Z" fill="#e8570b"/>
-<path d="M61 87h30M59 94h34M57 101h38M55 108h42" stroke="#632d16" stroke-width="3"/>
-<path d="M127 81l8-40 12-4 4 24-9 5-6 15" fill="#203133"/>
-<path d="M103 88L157 84Q174 84 174 103V126H111Z" fill="#ece6d8" stroke="#52605d" stroke-width="2"/>
-<circle cx="138" cy="105" r="5" fill="#56615e"/><circle cx="158" cy="105" r="5" fill="#56615e"/>
-<path d="M118 131L99 70Q96 58 110 58H121" fill="none" stroke="#182d2e" stroke-linecap="round" stroke-width="11"/>
-${moving?'<path d="M194 55h86l-10-8m10 8-10 8" stroke="#bb3519" stroke-width="4" fill="none"/><text x="237" y="40" font-size="15" font-weight="700" fill="#a73217" text-anchor="middle">дори бавно</text>':'<text x="238" y="55" font-size="16" font-weight="700" fill="#17683b" text-anchor="middle">без движение</text>'}
-</svg></div>`
-return `<section class="idleDemo"><p>Следи <b>жълтото звено</b> над синия триъгълник. И при двата триона двигателят работи на празен ход.</p>
-<div class="sawPair">${saw(false)}${saw(true)}</div>
-<div class="row"><small>Синият триъгълник е неподвижен ориентир.</small>
-<button type="button" onclick="this.textContent=this.closest('.idleDemo').classList.toggle('paused')?'▶ Пусни':'Ⅱ Пауза'">Ⅱ Пауза</button></div></section>`
-}
 function lesson(i){
-if(i===18)return idleDemo()+idleWhy()
+if(i===18)return films(i)+idleWhy()
 let [,,,q,r]=lessons[i]
-return `${films(i)||([2,3,5,15].includes(i)?carb(i):sketch(i))}<details class="case"><summary>Провери се · ${q}</summary><p>${r}</p>${i===15?'<a target="_blank" rel="noopener" href="https://www.husqvarna.com/hbd/tdrdownload/v2/pub000106514/doc000269267/OM/yGLcGKyQiWnhwB0eU6gP6HkRbAA#page=25">Husqvarna · винтове L, H и T ↗</a>':''}</details>`}
+const reference=[2,3,5,15].includes(i)?carb(i):[10,12,13,55,71].includes(i)?clutchLesson(i):[33,59,68].includes(i)?cuttingHeads(i):''
+return `${films(i)}${reference?`<details class="case"><summary>Подробна схема и означения</summary>${reference}</details>`:''}<details class="case"><summary>Провери се · ${q}</summary><p>${r}</p>${i===15?'<a target="_blank" rel="noopener" href="https://www.husqvarna.com/hbd/tdrdownload/v2/pub000106514/doc000269267/OM/yGLcGKyQiWnhwB0eU6gP6HkRbAA#page=25">Husqvarna · винтове L, H и T ↗</a>':''}</details>`}
 function fragment(i,v){return '#q='+i+(v==null?'':'&a='+'abc'[v])}
 const online=location.protocol!=='file:'&&(/^(www\.)?rezachki\.xyz$/.test(location.hostname)||['127.0.0.1','localhost'].includes(location.hostname))
 function addressKey(){
@@ -2027,7 +1959,7 @@ const cards=[
 'Показвам разликата между мост с две опори и надвес. В средата на мост горните влакна са натиснати, при натоварен надвес до опората натискът е отдолу. При натиск прорезът се затваря. Не прилагам сляпо един и същ ряз.',
 'Заставам стабилно извън линията на веригата. Държа с две ръце, палци около ръкохватките. След разрешение режа с правата долна част на шината при работни обороти, без натиск и без контакт с опасния връх.',
 'Към края контролирам тежестта на триона, без да докосвам земята. Отпускам газта и включвам спирачката преди преместване. При заклинване спирам двигателя и искам помощ. Не хващам падащата шайба.']]]
-function practice(){addr('#practice');show('<article class=practice><div class=kicker>Пет упражнения</div><h2>Практически изпит</h2>Отговори на глас преди да отвориш стъпките. Репетирай без работеща машина. '+cards.map(([name,p,k,steps],i)=>`<h3>0${i+1} · ${name}</h3>${p}<details><summary>Провери последователността</summary>${i===3?sketch(27):i===4?sketch(31):i===2?sketch(19):''}<ol>${steps.map(t=>'<li>'+t+'</li>').join('')}</ol></details>`).join('')+'</article>')}
+function practice(){addr('#practice');show('<article class=practice><div class=kicker>Пет упражнения</div><h2>Практически изпит</h2>Отговори на глас преди да отвориш стъпките. Репетирай без работеща машина. '+cards.map(([name,p,k,steps],i)=>`<h3>0${i+1} · ${name}</h3>${p}<details><summary>Провери последователността</summary>${i===3?films(27):i===4?films(31):i===2?films(19):''}<ol>${steps.map(t=>'<li>'+t+'</li>').join('')}</ol></details>`).join('')+'</article>')}
 function library(){addr('#library');show(`<article class=library><h2>Материали</h2>№53 и 54 в примерния тест са еднакви. №55 е №54 в таблицата. Допълнителен №10 съвпада с №45. Основният ключ идва от отметките в Excel, допълнителният от подчертаванията в Word. Това не е потвърден официален ключ.<h3>Допълнителни източници онлайн</h3>
 <a href="https://us-support.husqvarna.com/en/petrol-chainsaw/How-to-get-your-chainsaw-started-33d">Husqvarna · старт</a> · <a href="https://www.husqvarna.com/uk/support/how-to-sharpen-a-chainsaw-chain-ka-01552/">заточване</a> · <a href="https://us-support.husqvarna.com/en/petrol-chainsaw/How-to-adjust-the-tension-of-the-saw-chain-9321">опън</a> · <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.266">OSHA · поваляне</a> · <a href="https://www.osha.gov/etools/logging/manual-operations/limbing-bucking">кастрене и разкройване</a></article>`)}
 route();window.initialRoute=true
