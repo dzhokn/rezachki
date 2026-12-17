@@ -335,3 +335,10 @@ lesson-film.enlarged svg{min-height:0;flex:1}
 lesson-film.enlarged .filmCaption{text-align:center;font-size:clamp(15px,2.4vw,21px);min-height:0}
 lesson-film.enlarged .filmControls{padding-bottom:max(5px,env(safe-area-inset-bottom))}
 @media(max-width:390px){.filmControls{gap:4px;padding-inline:4px}}
+.comparisonBody{max-width:660px;margin:auto}
+.alternative{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-top:1px solid #d5e1d6;line-height:1.45;overflow-wrap:anywhere}
+.alternative svg{width:clamp(82px,24%,120px);flex:none;margin-top:3px}
+.alternative p{margin:5px 0 0;font-size:15px}
+.alternative small{display:inline-block;background:#d9efdf;color:#10553e;border-radius:6px;padding:2px 6px;margin-left:6px}
+.comparisonBody>a{display:block;font-size:14px;padding:8px 0}
+@media(max-width:520px){.alternative{display:block}.alternative svg{float:right;margin:0 0 6px 10px}.alternative::after{content:"";display:block;clear:both}}

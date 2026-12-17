@@ -5,6 +5,13 @@ import json,re,hashlib
 root=Path(__file__).resolve().parent.parent
 script=(root/'quiz.js').read_text(encoding='utf8')
 bank=json.JSONDecoder().raw_decode(script.split('const Q=',1)[1])[0]
+comparisons=(root/'comparisons.js').read_text(encoding='utf8')
+choices=json.JSONDecoder().raw_decode(comparisons.split('const choices=',1)[1])[0]
+if set(choices) != set(bank):
+    raise ValueError(f'Question/comparison mismatch: {set(choices) ^ set(bank)}')
+for number,rows in choices.items():
+    if len(rows)!=len(bank[number][1]) or any(len(row)!=2 or not all(row) for row in rows):
+        raise ValueError(f'Incomplete comparison for question {number}')
 films=(root/'films.js').read_text(encoding='utf8')
 # Each entry in the scene registry is [question IDs, drawing function, seconds].
 registry=films.split('const scenes=new Map()',1)[1].split('scenes.set(',1)[0]
@@ -45,7 +52,7 @@ def build(path,title,description):
 <meta name="twitter:image" content="{image}">
 <!-- /preview -->"""
     page=re.sub('<!-- preview -->.*?<!-- /preview -->',lambda _:tags,template,flags=re.S)
-    for asset in ('style.css','films.js','quiz.js'):
+    for asset in ('style.css','films.js','quiz.js','comparisons.js'):
         version=hashlib.sha256((root/asset).read_bytes().replace(b'\r\n',b'\n')).hexdigest()[:10]
         page=re.sub(re.escape(asset)+r'(?:\?v=[0-9a-f]+)?',asset+'?v='+version,page)
     if path:

@@ -1860,11 +1860,33 @@ function cuttingHeads(i){
 }
 
 function idleWhy(){return `<details class="case"><summary>Как работи двигателят, без да движи веригата?</summary><p>Между двигателя и веригата има автоматична връзка, наречена съединител. На празен ход тя е прекъсната. При подаване на газ съединителят предава въртенето на двигателя към веригата.</p><p>Включената спирачка може да скрие проблема, защото задържа веригата. За проверка следвай ръководството на своя модел и инструктора.</p><a href="https://www-static-nw.husqvarna.com/hbd/tdrdownload/v2/pub000093432/doc000235963/OM/pjdL9NfT6sqCAZycFfvZqkv6aTQ#page=25" target="_blank" rel="noopener">Husqvarna · ръководство, стр. 25 ↗</a></details>`}
+const comparisonsUrl=new URL(document.currentScript.dataset.comparisons,document.currentScript.src)
+let comparisonsReady
+async function openComparison(panel,i){
+ if(!panel.open||panel.querySelector('.alternative'))return
+ const target=panel.querySelector('.comparisonBody')
+ target.textContent='Зареждане…'
+ comparisonsReady??=new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src=comparisonsUrl
+  script.onload=()=>window.comparison?resolve(window.comparison):reject()
+  script.onerror=reject
+  document.head.append(script)
+ })
+ try{
+  const module=await comparisonsReady
+  if(panel.isConnected)target.innerHTML=module.render(i)
+ }catch{
+  comparisonsReady=null
+  target.textContent='Сравнението не се зареди. Затвори и отвори отново, за да опиташ пак.'
+ }
+}
 function lesson(i){
-if(i===18)return films(i)+idleWhy()
+const compare=`<details class="case comparison" ontoggle="openComparison(this,${i})"><summary>Сравни отговорите</summary><div class="comparisonBody"></div></details>`
+if(i===18)return films(i)+compare+idleWhy()
 let [,,,q,r]=lessons[i]
 const reference=[2,3,5,15].includes(i)?carb(i):[10,12,13,55,71].includes(i)?clutchLesson(i):[33,59,68].includes(i)?cuttingHeads(i):''
-return `${films(i)}${reference?`<details class="case"><summary>Подробна схема и означения</summary>${reference}</details>`:''}<details class="case"><summary>Провери се · ${q}</summary><p>${r}</p>${i===15?'<a target="_blank" rel="noopener" href="https://www.husqvarna.com/hbd/tdrdownload/v2/pub000106514/doc000269267/OM/yGLcGKyQiWnhwB0eU6gP6HkRbAA#page=25">Husqvarna · винтове L, H и T ↗</a>':''}</details>`}
+return `${films(i)}${compare}${reference?`<details class="case"><summary>Подробна схема и означения</summary>${reference}</details>`:''}<details class="case"><summary>Провери се · ${q}</summary><p>${r}</p>${i===15?'<a target="_blank" rel="noopener" href="https://www.husqvarna.com/hbd/tdrdownload/v2/pub000106514/doc000269267/OM/yGLcGKyQiWnhwB0eU6gP6HkRbAA#page=25">Husqvarna · винтове L, H и T ↗</a>':''}</details>`}
 function fragment(i,v){return '#q='+i+(v==null?'':'&a='+'abc'[v])}
 const online=location.protocol!=='file:'&&(/^(www\.)?rezachki\.xyz$/.test(location.hostname)||['127.0.0.1','localhost'].includes(location.hostname))
 function addressKey(){

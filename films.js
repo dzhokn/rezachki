@@ -559,9 +559,10 @@ for(const [ids,draw,seconds] of [
 let serial=0
 class LessonFilm extends HTMLElement {
  connectedCallback(){
-  const id=Number(this.dataset.id),{draw,seconds}=scenes.get(id)
+  const id=Number(this.dataset.id)
+  const {draw,seconds,alt}=this.hasAttribute('data-compare')?window.comparison.scenes[id]:scenes.get(id)
   const prefix='film'+(++serial)+'-'
-  this.innerHTML=`<svg viewBox="0 0 340 200" role="img" aria-label="${lessons[id].slice(0,3).join(' · ')}"><defs>${defs.replaceAll('id="','id="'+prefix)}</defs><g></g></svg>
+  this.innerHTML=`<svg viewBox="0 0 340 200" role="img" aria-label="${alt||lessons[id].slice(0,3).join(' · ')}"><defs>${defs.replaceAll('id="','id="'+prefix)}</defs><g></g></svg>
    <div class="filmCaption"></div><div class="filmControls"><button type="button"></button><input type="range" min="0" max="1000" aria-label="Момент от анимацията"><small></small><button type="button" class="expandFilm" aria-label="Увеличи" aria-pressed="false">⛶</button></div>`
   const canvas=this.querySelector('g'), caption=this.querySelector('.filmCaption')
   const button=this.querySelector('button'), slider=this.querySelector('input'), clock=this.querySelector('small')
