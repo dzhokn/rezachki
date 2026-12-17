@@ -1926,7 +1926,8 @@ ${moving?'<path d="M194 55h86l-10-8m10 8-10 8" stroke="#bb3519" stroke-width="4"
 </svg></div>`
 return `<section class="idleDemo"><p>Следи <b>жълтото звено</b> над синия триъгълник. И при двата триона двигателят работи на празен ход.</p>
 <div class="sawPair">${saw(false)}${saw(true)}</div>
-<div class="row"><small>Синият триъгълник е неподвижен ориентир.</small></div></section>`
+<div class="row"><small>Синият триъгълник е неподвижен ориентир.</small>
+<button type="button" onclick="this.textContent=this.closest('.idleDemo').classList.toggle('paused')?'▶ Пусни':'Ⅱ Пауза'">Ⅱ Пауза</button></div></section>`
 }
 function lesson(i){
 if(i===18)return idleDemo()+idleWhy()

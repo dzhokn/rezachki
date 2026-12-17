@@ -84,7 +84,7 @@ summary{padding:17px 0}
 main>*,details[open]>:not(summary){animation:rise .32s ease-out}
 @media(max-width:950px){header{height:auto;padding:15px 0}nav{width:100%;order:3;justify-content:center}nav a{font-size:14px;padding:8px 12px}.tiles,.grid{grid-template-columns:repeat(2,1fr)}.hero:before{background-position:60% center}.lessonList{grid-template-columns:1fr}}
 @media(max-width:640px){.hero,.banner{margin:2px 0 18px;padding:24px 19px;border-radius:19px}.hero{padding-top:172px}.hero:before{background:linear-gradient(0deg,#0b2119 44%,transparent 83%),var(--photo) right top/auto 55% no-repeat}.hero h1{font-size:39px;margin:10px 0}.hero p,.banner p{font-size:15px;margin:10px 0 18px}.hero h1 br{display:none}.brand{font-size:22px}.brand svg{height:37px;width:37px}header{gap:9px}.meter{font-size:13px;padding:0}nav{justify-content:space-between;gap:2px}nav a{font-size:13px;padding:8px 5px}.kicker{font-size:10px;letter-spacing:1.4px}.tile{padding:14px}.tile .arr{right:12px;top:13px}.tile strong{font-size:16px;line-height:1.25}.tile small{font-size:13px}.tiles,.grid{gap:9px}.topic{font-size:14px;padding:13px}.mini{padding:22px}.row .textlink{font-size:14px}.lessonList article{padding:17px}.dashboard .row{margin-top:16px}.dashboard h2{font-size:22px}.banner h1{font-size:36px}.grid{grid-template-columns:1fr}.primary,.gold{padding:13px 16px;gap:13px}.lessonList .row{gap:9px;font-size:14px}}
-@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}.meter button,.rankline,.grade{display:flex;align-items:center;text-align:left;gap:12px}
+@media(prefers-reduced-motion:reduce){*:not(.idleDemo .creep .rail),*:before{animation:none!important;transition:none!important}}.meter button,.rankline,.grade{display:flex;align-items:center;text-align:left;gap:12px}
 .meter button{background:#fff;font-size:13px;font-weight:700;line-height:1.25;padding:7px 14px 7px 7px;gap:9px}
 .meter b,.rankline strong{display:block;color:#a33e08;letter-spacing:.3px;font-weight:850;font-variant-numeric:tabular-nums}
 .medal{display:grid;place-items:center;min-width:36px;height:36px;font-size:22px;border-radius:10px;background:#fff0d4}
@@ -154,7 +154,7 @@ footer .reset{color:#fff;padding-left:0}
 
 @keyframes creepChain{to{stroke-dashoffset:-100}}
 .idleDemo .creep .rail{animation:creepChain 5s linear infinite}
-@media(prefers-reduced-motion:reduce){.idleDemo .creep .rail{stroke-dashoffset:-45}}
+.idleDemo.paused .creep .rail{animation-play-state:paused}
 .words{border:0;margin:0 0 10px;padding:0;color:#315b50;font-size:15px}
 .words summary{padding:5px 0;font-weight:600}
 .words[open]{background:#edf4ef;border-radius:12px;padding:5px 12px 12px}

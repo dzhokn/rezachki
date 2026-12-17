@@ -259,12 +259,11 @@ class LessonFilm extends HTMLElement {
  connectedCallback(){
   const id=Number(this.dataset.id),{draw,seconds}=scenes.get(id)
   const prefix='film'+(++serial)+'-'
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   this.innerHTML=`<svg viewBox="0 0 340 200" role="img" aria-label="${lessons[id].slice(0,3).join(' · ')}"><defs>${defs.replaceAll('id="','id="'+prefix)}</defs><g></g></svg>
    <div class="filmCaption"></div><div class="filmControls"><button type="button"></button><input type="range" min="0" max="1000" aria-label="Момент от анимацията"><small></small></div>`
   const canvas=this.querySelector('g'), caption=this.querySelector('.filmCaption')
   const button=this.querySelector('button'), slider=this.querySelector('input'), clock=this.querySelector('small')
-  let t=reduced.matches?1:0, playing=!reduced.matches, visible=false, last
+  let t=0, playing=true, visible=false, last
   const render=()=>{
    const [body,text]=draw(t,id)
    canvas.innerHTML=body.replaceAll('url(#','url(#'+prefix)
@@ -276,10 +275,9 @@ class LessonFilm extends HTMLElement {
   const tick=now=>{
    if(last===undefined)last=now
    if(now-last>=33){
-    t=Math.min(1,t+Math.min(now-last,100)/(seconds*1000))
+    t=t===1?0:Math.min(1,t+Math.min(now-last,100)/(seconds*1000))
     last=now
     render()
-    if(t===1){playing=false;sync();return}
    }
    this.frame=requestAnimationFrame(tick)
   }
@@ -293,10 +291,11 @@ class LessonFilm extends HTMLElement {
   slider.oninput=()=>{playing=false;t=slider.value/1000;render();sync()}
   this.observer=new IntersectionObserver(entries=>{
    if(!this.isConnected)return
-   visible=entries.at(-1).intersectionRatio>=.45
+   visible=entries.at(-1).isIntersecting
+   if(!visible&&playing){t=0;render()}
    sync()
-  },{threshold:.45})
-  this.observer.observe(this)
+  })
+  this.observer.observe(this.querySelector('svg'))
   render()
   sync()
  }
