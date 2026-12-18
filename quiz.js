@@ -1919,7 +1919,7 @@ let [,,,q,r]=lessons[i]
 const reference=[2,3,5,15].includes(i)?carb(i):[10,12,13,55,71].includes(i)?clutchLesson(i):[33,59,68].includes(i)?cuttingHeads(i):''
 return `${films(i)}${compare}${reference?`<details class="case"><summary>Подробна схема и означения</summary>${reference}</details>`:''}<details class="case"><summary>Провери се · ${q}</summary><p>${r}</p>${i===15?'<a target="_blank" rel="noopener" href="https://www.husqvarna.com/hbd/tdrdownload/v2/pub000106514/doc000269267/OM/yGLcGKyQiWnhwB0eU6gP6HkRbAA#page=25">Husqvarna · винтове L, H и T ↗</a>':''}</details>`}
 function fragment(i,v){return '#q='+i+(v==null?'':'&a='+'abc'[v])}
-const online=location.protocol!=='file:'&&(/^(www\.)?rezachki\.xyz$/.test(location.hostname)||['127.0.0.1','localhost'].includes(location.hostname))
+const online=location.protocol!=='file:'&&(/^(www\.)?rezachk[ai]\.xyz$/.test(location.hostname)||['127.0.0.1','localhost'].includes(location.hostname))
 function addressKey(){
  if(location.hash||!online)return location.hash
  const match=/^\/q\/(\d{1,2})\/?$/.exec(location.pathname)
