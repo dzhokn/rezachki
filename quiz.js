@@ -1029,7 +1029,7 @@ const clips=[
 [25,3,'Оглеждаш само дървото пред теб','Сух клон, пречупен връх или нестабилно съседно дърво може да падне при раздвижване на короните.','Провери и пространството над площадката и изходите. Ако има висящи части или закачено дърво, спри, изолирай зоната и уведоми ръководителя.','Анализ на смъртен инцидент. Проследи как съседно опасно дърво променя оценката на риска.','gsAIm0Z-YY4','WorkSafeBC']]
 function mistakes(){addr('#mistakes');show(`<div class=banner><div class=kicker>Безопасност на терен</div><h1>Най-чести грешки</h1><p>Разпознай риска в шест ситуации. Видеата са на английски и изискват интернет. Последните две разглеждат тежки инциденти.</p></div>
 <div class=filters>${['Всички','Рязане','Поддръжка','Поваляне'].map((t,j)=>`<button aria-pressed="${!j}" onclick="filterClips(${j})">${t}</button>`).join('')}</div>
-<section class=lessonList>${clips.map(([id,cat,title,risk,fix,watch,v,author],j)=>`<article data-cat="${cat}"><span class=tag>Ситуация 0${j+1}</span><h2>${title}</h2>${films(id)}<p>${risk}</p><p class=note><b>Как да я избегнеш</b><br>${fix}</p><div class=media><small>${author} · EN</small><p>${watch}</p><div class=player></div><div class=row>${location.protocol==='file:'?'':`<button class=primary onclick="playClip(this,${j})">▶ Видео</button>`}<a href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">YouTube ↗</a><a href="#q=${id}">Към въпроса →</a></div></div></article>`).join('')}</section><p class=muted>Ситуациите са подбрани за обучение и не са статистическа класация. <a href="https://www.osha.gov/etools/logging/manual-operations/logger/chain-saw/saw-operation">Безопасност при работа · OSHA ↗</a></p>`)}
+<section class=lessonList>${clips.map(([id,cat,title,risk,fix,watch,v,author],j)=>`<article data-cat="${cat}"><span class=tag>Ситуация 0${j+1}</span><h2>${title}</h2>${lessonMarkup(id)}<p>${risk}</p><p class=note><b>Как да я избегнеш</b><br>${fix}</p><div class=media><small>${author} · EN</small><p>${watch}</p><div class=player></div><div class=row>${location.protocol==='file:'?'':`<button class=primary onclick="playClip(this,${j})">▶ Видео</button>`}<a href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">YouTube ↗</a><a href="#q=${id}">Към въпроса →</a></div></div></article>`).join('')}</section><p class=muted>Ситуациите са подбрани за обучение и не са статистическа класация. <a href="https://www.osha.gov/etools/logging/manual-operations/logger/chain-saw/saw-operation">Безопасност при работа · OSHA ↗</a></p>`)}
 function stopClips(){document.querySelectorAll('.player').forEach(el=>{el.replaceChildren();let btn=el.parentElement.querySelector('button');if(btn)btn.textContent='▶ Видео'})}
 function filterClips(k){stopClips();document.querySelectorAll('.filters button').forEach((el,j)=>el.setAttribute('aria-pressed',j===k));document.querySelectorAll('[data-cat]').forEach(el=>el.hidden=!!k&&Number(el.dataset.cat)!==k)}
 function playClip(btn,j){let box=btn.closest('.media').querySelector('.player'),on=box.childElementCount;stopClips();if(on)return;btn.textContent='Затвори';box.innerHTML=`<iframe title="${clips[j][2]}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen src="https://www.youtube-nocookie.com/embed/${clips[j][6]}?autoplay=1"></iframe>`}
@@ -1871,6 +1871,23 @@ function cuttingHeads(i){
 }
 
 function idleWhy(){return `<details class="case"><summary>Как работи двигателят, без да движи веригата?</summary><p>Между двигателя и веригата има автоматична връзка, наречена съединител. На празен ход тя е прекъсната. При подаване на газ съединителят предава въртенето на двигателя към веригата.</p><p>Включената спирачка може да скрие проблема, защото задържа веригата. За проверка следвай ръководството на своя модел и инструктора.</p><a href="https://www-static-nw.husqvarna.com/hbd/tdrdownload/v2/pub000093432/doc000235963/OM/pjdL9NfT6sqCAZycFfvZqkv6aTQ#page=25" target="_blank" rel="noopener">Husqvarna · ръководство, стр. 25 ↗</a></details>`}
+const filmUrl=new URL(document.currentScript.dataset.films,document.currentScript.src)
+let filmScript
+function lessonMarkup(id){
+ if(!filmScript){
+  filmScript=document.createElement('script')
+  filmScript.src=filmUrl
+  filmScript.onerror=()=>{
+   filmScript.remove()
+   filmScript=null
+   document.querySelectorAll('lesson-film').forEach(el=>{
+    el.textContent='Анимацията не се зареди. Отвори въпроса отново.'
+   })
+  }
+  document.head.append(filmScript)
+ }
+ return `<lesson-film data-id="${id}"></lesson-film>`
+}
 const comparisonsUrl=new URL(document.currentScript.dataset.comparisons,document.currentScript.src)
 const recoilClip=new URL('media/recoil-43.webm',document.currentScript.src)
 function hingeMeasurements(i){
@@ -1914,10 +1931,10 @@ async function openComparison(panel,i){
 }
 function lesson(i){
 const compare=`<details class="case comparison" ontoggle="openComparison(this,${i})"><summary>Сравни отговорите</summary><div class="comparisonBody"></div></details>${hingeMeasurements(i)}`
-if(i===18)return films(i)+compare+idleWhy()
+if(i===18)return lessonMarkup(i)+compare+idleWhy()
 let [,,,q,r]=lessons[i]
 const reference=[2,3,5,15].includes(i)?carb(i):[10,12,13,55,71].includes(i)?clutchLesson(i):[33,59,68].includes(i)?cuttingHeads(i):''
-return `${films(i)}${compare}${reference?`<details class="case"><summary>Подробна схема и означения</summary>${reference}</details>`:''}<details class="case"><summary>Провери се · ${q}</summary><p>${r}</p>${i===15?'<a target="_blank" rel="noopener" href="https://www.husqvarna.com/hbd/tdrdownload/v2/pub000106514/doc000269267/OM/yGLcGKyQiWnhwB0eU6gP6HkRbAA#page=25">Husqvarna · винтове L, H и T ↗</a>':''}</details>`}
+return `${lessonMarkup(i)}${compare}${reference?`<details class="case"><summary>Подробна схема и означения</summary>${reference}</details>`:''}<details class="case"><summary>Провери се · ${q}</summary><p>${r}</p>${i===15?'<a target="_blank" rel="noopener" href="https://www.husqvarna.com/hbd/tdrdownload/v2/pub000106514/doc000269267/OM/yGLcGKyQiWnhwB0eU6gP6HkRbAA#page=25">Husqvarna · винтове L, H и T ↗</a>':''}</details>`}
 function fragment(i,v){return '#q='+i+(v==null?'':'&a='+'abc'[v])}
 const online=location.protocol!=='file:'&&(/^(www\.)?rezachk[ai]\.xyz$/.test(location.hostname)||['127.0.0.1','localhost'].includes(location.hostname))
 function addressKey(){
@@ -2012,7 +2029,7 @@ const cards=[
 'Показвам разликата между мост с две опори и надвес. В средата на мост горните влакна са натиснати, при натоварен надвес до опората натискът е отдолу. При натиск прорезът се затваря. Не прилагам сляпо един и същ ряз.',
 'Заставам стабилно извън линията на веригата. Държа с две ръце, палци около ръкохватките. След разрешение режа с правата долна част на шината при работни обороти, без натиск и без контакт с опасния връх.',
 'Към края контролирам тежестта на триона, без да докосвам земята. Отпускам газта и включвам спирачката преди преместване. При заклинване спирам двигателя и искам помощ. Не хващам падащата шайба.']]]
-function practice(){addr('#practice');show('<article class=practice><div class=kicker>Пет упражнения</div><h2>Практически изпит</h2>Отговори на глас преди да отвориш стъпките. Репетирай без работеща машина. '+cards.map(([name,p,k,steps],i)=>`<h3>0${i+1} · ${name}</h3>${p}<details><summary>Провери последователността</summary>${i===3?films(27):i===4?films(31):i===2?films(19):''}<ol>${steps.map(t=>'<li>'+t+'</li>').join('')}</ol></details>`).join('')+'</article>')}
+function practice(){addr('#practice');show('<article class=practice><div class=kicker>Пет упражнения</div><h2>Практически изпит</h2>Отговори на глас преди да отвориш стъпките. Репетирай без работеща машина. '+cards.map(([name,p,k,steps],i)=>`<h3>0${i+1} · ${name}</h3>${p}<details><summary>Провери последователността</summary>${i===3?lessonMarkup(27):i===4?lessonMarkup(31):i===2?lessonMarkup(19):''}<ol>${steps.map(t=>'<li>'+t+'</li>').join('')}</ol></details>`).join('')+'</article>')}
 function library(){addr('#library');show(`<article class=library><h2>Материали</h2>№53 и 54 в примерния тест са еднакви. №55 е №54 в таблицата. Допълнителен №10 съвпада с №45. Основният ключ идва от отметките в Excel, допълнителният от подчертаванията в Word. Това не е потвърден официален ключ.<h3>Допълнителни източници онлайн</h3>
 <a href="https://us-support.husqvarna.com/en/petrol-chainsaw/How-to-get-your-chainsaw-started-33d">Husqvarna · старт</a> · <a href="https://www.husqvarna.com/uk/support/how-to-sharpen-a-chainsaw-chain-ka-01552/">заточване</a> · <a href="https://us-support.husqvarna.com/en/petrol-chainsaw/How-to-adjust-the-tension-of-the-saw-chain-9321">опън</a> · <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.266">OSHA · поваляне</a> · <a href="https://www.osha.gov/etools/logging/manual-operations/limbing-bucking">кастрене и разкройване</a></article>`)}
 route();window.initialRoute=true
